@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Symptom Journal - NutriGuide AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon_io/favicon-16x16.png">
+  <link rel="manifest" href="./assets/images/favicon_io/site.webmanifest">
+  <link rel="stylesheet" href="./assets/scss/style.scss">
+  <style>
+    body{margin:0;font-family:Poppins,Arial,sans-serif;background:linear-gradient(180deg,#f7faf7 0%,#eef4ef 100%);color:#262626}
+    .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;padding-top:60px;background:#fff;border-right:1px solid #e5e5e5;z-index:1030}
+    .topbar{position:fixed;top:0;left:240px;right:0;height:60px;background:#fff;z-index:1031}
+    .content{margin-left:240px;padding-top:60px;min-height:100vh}
+    .hero-panel,.data-shell,.metric-card,.recommendation-card,.soft-card{border-radius:20px}
+    .hero-panel{background:linear-gradient(135deg,#184e3b 0%,#2c7a5f 55%,#f08a24 100%);color:#fff}
+    .overlay{display:none}
+    @media (max-width:992px){.sidebar{left:-240px}.topbar{left:0}.content{margin-left:0}}
+  </style>
+</head>
+<body data-page="reports">
+  <div id="overlay" class="overlay"></div>
+  <nav id="topbar" class="navbar bg-white border-bottom fixed-top topbar px-3">
+    <button id="toggleBtn" class="d-none d-lg-inline-flex btn btn-light btn-icon btn-sm"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <button id="mobileBtn" class="btn btn-light btn-icon btn-sm d-lg-none me-2"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <div class="ms-auto"><a href="docs.html" class="btn btn-sm btn-outline-secondary">View architecture</a></div>
+  </nav>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area"><a href="index.html" class="d-inline-flex align-items-center"><img src="./assets/images/logo-icon.svg" alt="" width="24"><span class="logo-text ms-2 fw-semibold">NutriGuide AI</span></a></div>
+    <ul class="nav flex-column">
+      <li class="px-4 py-2"><small class="nav-text">System</small></li>
+      <li><a class="nav-link" href="index.html"><i class="ti ti-home"></i><span class="nav-text">Dashboard</span></a></li>
+      <li><a class="nav-link" href="create-product.html"><i class="ti ti-user-heart"></i><span class="nav-text">Profile Intake</span></a></li>
+      <li><a class="nav-link" href="inventory.html"><i class="ti ti-bowl-spoon"></i><span class="nav-text">Recommendations</span></a></li>
+      <li><a class="nav-link" href="reports.html"><i class="ti ti-stethoscope"></i><span class="nav-text">Symptom Journal</span></a></li>
+      <li><a class="nav-link" href="docs.html"><i class="ti ti-schema"></i><span class="nav-text">Architecture</span></a></li>
+    </ul>
+  </aside>
+  <main id="content" class="content py-10">
+    <div class="container-fluid">
+      <section class="hero-panel p-4 p-lg-5 mb-4">
+        <span class="eyebrow text-white-50">Phase 3: Post-meal monitoring and feedback</span>
+        <h1 class="display-6 fw-semibold mb-3">Symptom-to-food pattern journal</h1>
+        <p class="mb-0 text-white-50">The manuscript’s feedback loop is implemented here through meal logging, symptom capture, recurring pattern detection, and recommendation quality feedback.</p>
+      </section>
+      <div class="row g-3 mb-4">
+        <div class="col-xl-6">
+          <div class="data-shell h-100">
+            <span class="eyebrow">Meal journal</span>
+            <h2 class="h4 mb-3">Log a meal and symptoms</h2>
+            <form id="mealLogForm" class="d-grid gap-3">
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Date</label><input name="date" type="date" class="form-control" required></div>
+                <div class="col-md-6"><label class="form-label">Meal Type</label><select name="mealType" class="form-select"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+              </div>
+              <div><label class="form-label">Meal Name</label><input name="mealName" class="form-control" placeholder="Chicken Tinola Bowl" required></div>
+              <div><label class="form-label">Symptoms</label><input name="symptoms" class="form-control" placeholder="Bloating, Headache, Acid Reflux"></div>
+              <div><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Describe what happened after eating"></textarea></div>
+              <button class="btn btn-primary" type="submit">Save meal log</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="data-shell h-100">
+            <span class="eyebrow">Recommendation feedback</span>
+            <h2 class="h4 mb-3">Rate recommendation usefulness</h2>
+            <form id="feedbackForm" class="d-grid gap-3 mb-4">
+              <div><label class="form-label">Rating</label><select name="rating" class="form-select"><option value="5">5 - Very useful</option><option value="4">4 - Useful</option><option value="3">3 - Average</option><option value="2">2 - Low relevance</option><option value="1">1 - Poor match</option></select></div>
+              <div><label class="form-label">Feedback note</label><textarea name="note" class="form-control" rows="3" placeholder="What made the recommendation practical or impractical?"></textarea></div>
+              <button class="btn btn-outline-secondary" type="submit">Store feedback</button>
+            </form>
+            <ul id="feedbackList" class="list-group list-group-flush"></ul>
+          </div>
+        </div>
+      </div>
+      <section class="row g-3 mb-4" id="symptomCards"></section>
+      <section class="data-shell mb-4">
+        <span class="eyebrow">Meal history</span>
+        <h2 class="h4 mb-3">Logged meals and symptoms</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Meal Type</th>
+                <th>Meal</th>
+                <th>Symptoms</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="journalTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="data-shell">
+        <span class="eyebrow">Algorithm comparison</span>
+        <h2 class="h4 mb-3">How the manuscript’s models are represented</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Prototype role</th>
+                <th>Strength</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody"></tbody>
+          </table>
+        </div>
+        <div class="mt-4">
+          <span class="eyebrow">Suggested payload fields</span>
+          <ul id="apiFields" class="small mb-0 ps-3"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="./assets/js/main.js" type="module"></script>
+</body>
+</html>

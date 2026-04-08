@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile Intake - NutriGuide AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon_io/favicon-16x16.png">
+  <link rel="manifest" href="./assets/images/favicon_io/site.webmanifest">
+  <link rel="stylesheet" href="./assets/scss/style.scss">
+  <style>
+    body{margin:0;font-family:Poppins,Arial,sans-serif;background:linear-gradient(180deg,#f7faf7 0%,#eef4ef 100%);color:#262626}
+    .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;padding-top:60px;background:#fff;border-right:1px solid #e5e5e5;z-index:1030}
+    .topbar{position:fixed;top:0;left:240px;right:0;height:60px;background:#fff;z-index:1031}
+    .content{margin-left:240px;padding-top:60px;min-height:100vh}
+    .hero-panel,.data-shell,.metric-card,.recommendation-card,.soft-card{border-radius:20px}
+    .hero-panel{background:linear-gradient(135deg,#184e3b 0%,#2c7a5f 55%,#f08a24 100%);color:#fff}
+    .overlay{display:none}
+    @media (max-width:992px){.sidebar{left:-240px}.topbar{left:0}.content{margin-left:0}}
+  </style>
+</head>
+<body data-page="profile">
+  <div id="overlay" class="overlay"></div>
+  <nav id="topbar" class="navbar bg-white border-bottom fixed-top topbar px-3">
+    <button id="toggleBtn" class="d-none d-lg-inline-flex btn btn-light btn-icon btn-sm"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <button id="mobileBtn" class="btn btn-light btn-icon btn-sm d-lg-none me-2"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <a href="inventory.html" class="btn btn-sm btn-outline-secondary">View recommendations</a>
+      <div class="text-end">
+        <div id="topbarUserName" class="fw-semibold small"></div>
+        <div id="topbarUserMeta" class="small text-secondary"></div>
+      </div>
+    </div>
+  </nav>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area"><a href="index.html" class="d-inline-flex align-items-center"><img src="./assets/images/logo-icon.svg" alt="" width="24"><span class="logo-text ms-2 fw-semibold">NutriGuide AI</span></a></div>
+    <ul class="nav flex-column">
+      <li class="px-4 py-2"><small class="nav-text">System</small></li>
+      <li><a class="nav-link" href="index.html"><i class="ti ti-home"></i><span class="nav-text">Dashboard</span></a></li>
+      <li><a class="nav-link" href="create-product.html"><i class="ti ti-user-heart"></i><span class="nav-text">Profile Intake</span></a></li>
+      <li><a class="nav-link" href="inventory.html"><i class="ti ti-bowl-spoon"></i><span class="nav-text">Recommendations</span></a></li>
+      <li><a class="nav-link" href="reports.html"><i class="ti ti-stethoscope"></i><span class="nav-text">Symptom Journal</span></a></li>
+      <li><a class="nav-link" href="docs.html"><i class="ti ti-schema"></i><span class="nav-text">Architecture</span></a></li>
+    </ul>
+  </aside>
+  <main id="content" class="content py-10">
+    <div class="container-fluid">
+      <section class="hero-panel p-4 p-lg-5 mb-4">
+        <span class="eyebrow text-white-50">Phase 1: Data collection and preprocessing</span>
+        <h1 class="display-6 fw-semibold mb-3">Participant intake and physical characteristics profiling</h1>
+        <p class="mb-0 text-white-50">This intake screen now presents the participant onboarding flow in a capstone-ready format while still implementing registration, validation, and BMI/BMR/TDEE computation from the manuscript.</p>
+      </section>
+      <div class="row g-3">
+        <div class="col-xl-8">
+          <div class="data-shell">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+              <div>
+                <span class="eyebrow">Required inputs</span>
+                <h2 class="h4 mb-1">Profile intake form</h2>
+              </div>
+              <span id="profileStatus" class="small text-success"></span>
+            </div>
+            <form id="profileForm">
+              <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Full Name</label><input name="fullName" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label">Username</label><input name="username" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label">Email</label><input name="email" type="email" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label">Birthday</label><input name="birthday" type="date" class="form-control" required></div>
+                <div class="col-md-4"><label class="form-label">Sex</label><select name="sex" class="form-select"><option>Female</option><option>Male</option></select></div>
+                <div class="col-md-4"><label class="form-label">Activity Level</label><select name="activityLevel" class="form-select"><option>Sedentary</option><option>Light</option><option>Moderate</option><option>Active</option></select></div>
+                <div class="col-md-3"><label class="form-label">Weight (kg)</label><input name="weight" type="number" class="form-control" min="20" max="250" required></div>
+                <div class="col-md-3"><label class="form-label">Height (cm)</label><input name="height" type="number" class="form-control" min="100" max="250" required></div>
+                <div class="col-md-3"><label class="form-label">Health Goal</label><select name="goal" class="form-select"><option>Weight Loss</option><option>Maintenance</option><option>Muscle Gain</option><option>Manage Blood Sugar</option></select></div>
+                <div class="col-md-3"><label class="form-label">Cuisine Focus</label><select name="cuisine" class="form-select"><option>Filipino</option><option>General</option><option>Asian</option><option>Seafood</option></select></div>
+                <div class="col-md-6"><label class="form-label">Dietary Preference</label><select name="dietaryPreference" class="form-select"><option>Balanced</option><option>Vegetarian</option><option>High Protein</option></select></div>
+                <div class="col-md-6"><label class="form-label">Daily Budget (PHP)</label><input name="dailyBudget" type="number" class="form-control" min="100" required></div>
+                <div class="col-md-6"><label class="form-label">Allergies</label><input name="allergies" class="form-control" placeholder="Peanut, Shellfish"></div>
+                <div class="col-md-6"><label class="form-label">Restrictions</label><input name="restrictions" class="form-control" placeholder="Low Sodium, Low Sugar"></div>
+                <div class="col-12"><label class="form-label">Available Food Items</label><textarea name="availableFoods" class="form-control" rows="3" placeholder="rice, egg, monggo, fish, banana"></textarea></div>
+              </div>
+              <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Save profile</button>
+                <a href="inventory.html" class="btn btn-outline-secondary">Continue to recommendations</a>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="data-shell mb-3">
+            <span class="eyebrow">Account snapshot</span>
+            <div id="accountSnapshot"></div>
+          </div>
+          <div class="data-shell">
+            <span class="eyebrow">Computed health metrics</span>
+            <div id="profileMetrics" class="row g-3 mt-1"></div>
+          </div>
+          <div class="data-shell mt-3">
+            <span class="eyebrow">Planned API contract</span>
+            <ul id="backendEndpoints" class="small mb-0 ps-3"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="./assets/js/main.js" type="module"></script>
+</body>
+</html>

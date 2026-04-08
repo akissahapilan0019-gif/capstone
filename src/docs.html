@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Architecture - NutriGuide AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon_io/favicon-16x16.png">
+  <link rel="manifest" href="./assets/images/favicon_io/site.webmanifest">
+  <link rel="stylesheet" href="./assets/scss/style.scss">
+  <style>
+    body{margin:0;font-family:Poppins,Arial,sans-serif;background:linear-gradient(180deg,#f7faf7 0%,#eef4ef 100%);color:#262626}
+    .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;padding-top:60px;background:#fff;border-right:1px solid #e5e5e5;z-index:1030}
+    .topbar{position:fixed;top:0;left:240px;right:0;height:60px;background:#fff;z-index:1031}
+    .content{margin-left:240px;padding-top:60px;min-height:100vh}
+    .hero-panel,.data-shell,.metric-card,.recommendation-card,.soft-card{border-radius:20px}
+    .hero-panel{background:linear-gradient(135deg,#184e3b 0%,#2c7a5f 55%,#f08a24 100%);color:#fff}
+    .overlay{display:none}
+    @media (max-width:992px){.sidebar{left:-240px}.topbar{left:0}.content{margin-left:0}}
+  </style>
+</head>
+<body data-page="docs">
+  <div id="overlay" class="overlay"></div>
+  <nav id="topbar" class="navbar bg-white border-bottom fixed-top topbar px-3">
+    <button id="toggleBtn" class="d-none d-lg-inline-flex btn btn-light btn-icon btn-sm"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <button id="mobileBtn" class="btn btn-light btn-icon btn-sm d-lg-none me-2"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <div class="ms-auto"><a href="index.html" class="btn btn-sm btn-outline-secondary">Back to dashboard</a></div>
+  </nav>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area"><a href="index.html" class="d-inline-flex align-items-center"><img src="./assets/images/logo-icon.svg" alt="" width="24"><span class="logo-text ms-2 fw-semibold">NutriGuide AI</span></a></div>
+    <ul class="nav flex-column">
+      <li class="px-4 py-2"><small class="nav-text">System</small></li>
+      <li><a class="nav-link" href="index.html"><i class="ti ti-home"></i><span class="nav-text">Dashboard</span></a></li>
+      <li><a class="nav-link" href="create-product.html"><i class="ti ti-user-heart"></i><span class="nav-text">Profile Intake</span></a></li>
+      <li><a class="nav-link" href="inventory.html"><i class="ti ti-bowl-spoon"></i><span class="nav-text">Recommendations</span></a></li>
+      <li><a class="nav-link" href="reports.html"><i class="ti ti-stethoscope"></i><span class="nav-text">Symptom Journal</span></a></li>
+      <li><a class="nav-link" href="docs.html"><i class="ti ti-schema"></i><span class="nav-text">Architecture</span></a></li>
+    </ul>
+  </aside>
+  <main id="content" class="content py-10">
+    <div class="container-fluid">
+      <section class="hero-panel p-4 p-lg-5 mb-4">
+        <span class="eyebrow text-white-50">Chapter 3 implementation mapping</span>
+        <h1 class="display-6 fw-semibold mb-3">System architecture, data flow, and manuscript traceability</h1>
+        <p class="mb-0 text-white-50">This page translates the manuscript’s architectural design and process flow into concrete modules inside the prototype, including the backend-ready service boundaries.</p>
+      </section>
+      <section class="row g-3 mb-4" id="architectureCards"></section>
+      <section class="row g-3 mb-4">
+        <div class="col-xl-6">
+          <div class="data-shell h-100">
+            <span class="eyebrow">Data flow</span>
+            <h2 class="h4 mb-3">End-to-end process</h2>
+            <ol id="dataFlowList" class="mb-0 ps-3"></ol>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="data-shell h-100">
+            <span class="eyebrow">Entity model</span>
+            <h2 class="h4 mb-3">Core data objects</h2>
+            <div id="erdCards" class="row g-3"></div>
+          </div>
+        </div>
+      </section>
+      <section class="data-shell">
+        <span class="eyebrow">Manuscript coverage</span>
+        <h2 class="h4 mb-3">Feature-to-implementation mapping</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Manuscript Feature</th>
+                <th>Integrated Prototype Feature</th>
+              </tr>
+            </thead>
+            <tbody id="manuscriptMap"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="data-shell mt-4">
+        <span class="eyebrow">Planned Python endpoints</span>
+        <h2 class="h4 mb-3">Backend integration map</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Route</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody id="endpointMap"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="./assets/js/main.js" type="module"></script>
+</body>
+</html>

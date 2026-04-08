@@ -1,0 +1,271 @@
+
+.overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0,0,0,.45);
+	backdrop-filter: blur(1px);
+	display: none;
+	z-index: 1030;
+}
+.overlay.show {
+	display: block;
+}
+.sidebar {
+	width: 240px;
+	background: $white;
+	transition: width .3s, left .3s;
+  border-right: 1px solid $gray-200;
+	height: 100vh;
+	position: fixed;
+	top: 0;
+	left: 0;
+	padding-top: 60px;
+	z-index: 1030;
+	.nav-link {
+		color: $gray-800;
+		padding: 8px 10px;
+		display: flex;
+		align-items: center;
+    font-size: 14px;
+    font-weight: 400;
+		gap: 12px;
+		white-space: nowrap;
+    margin: 1px 12px;
+    border-radius: 8px;
+
+		&:hover {
+			color: $primary;
+      background-color: rgba($primary, 0.095);
+		}
+			&.active {
+			color: $primary;
+      background-color: rgba($primary, 0.095);
+		}
+    .ti {
+      font-size: 18px;
+    }
+	}
+	.nav-text {
+		transition: opacity .2s;
+	}
+	.logo-area {
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: 60px;
+		width: 100%;
+		background: $white;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding-left: 17px;
+		color: $gray-800;
+    border-bottom: 1px solid $gray-200;
+	}
+}
+.sidebar.collapsed {
+	width: 60px;
+	.nav-link{
+		margin: 0 0px;
+		background-color: transparent;
+		padding: 8px 18px;
+	}
+	.nav-text {
+		display: none;
+	}
+	.logo-text {
+		display: none;
+	}
+}
+.topbar {
+	height: 60px;
+	margin-left: 240px;
+	// transition: margin-left .3s;
+}
+.topbar.full {
+	margin-left: 60px;
+}
+.content {
+	margin-left: 240px;
+	// transition: margin-left .3s;
+	// padding: 20px;
+}
+.content.full {
+	margin-left: 60px;
+}
+@media (max-width: 992px) {
+	.sidebar {
+		left: -240px;
+	}
+	.sidebar.mobile-show {
+		left: 0;
+	}
+	.topbar {
+		margin-left: 0 !important;
+		width: 100% !important;
+	}
+	.content {
+		margin-left: 0 !important;
+	}
+}
+
+body {
+	background:
+		radial-gradient(circle at top left, rgba($success, 0.12), transparent 28%),
+		radial-gradient(circle at top right, rgba($primary, 0.12), transparent 24%),
+		linear-gradient(180deg, #f7faf7 0%, #eef4ef 100%);
+	color: $gray-800;
+}
+
+.hero-panel {
+	background: linear-gradient(135deg, #184e3b 0%, #2c7a5f 55%, #f08a24 100%);
+	color: $white;
+	border-radius: 24px;
+	overflow: hidden;
+	position: relative;
+}
+
+.hero-panel::after {
+	content: "";
+	position: absolute;
+	inset: auto -8% -35% auto;
+	width: 240px;
+	height: 240px;
+	background: rgba(255, 255, 255, 0.14);
+	border-radius: 999px;
+}
+
+.soft-card {
+	background: rgba(255, 255, 255, 0.72);
+	border-radius: 20px;
+	box-shadow: 0 18px 40px rgba(31, 72, 55, 0.08);
+}
+
+.metric-card,
+.recommendation-card {
+	background: rgba(255, 255, 255, 0.88);
+	border-radius: 20px;
+	box-shadow: 0 18px 40px rgba(31, 72, 55, 0.08);
+}
+
+.display-value {
+	font-size: clamp(2rem, 4vw, 2.7rem);
+	font-weight: 700;
+	line-height: 1;
+	margin-bottom: 0.5rem;
+}
+
+.eyebrow {
+	display: inline-block;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #527365;
+	margin-bottom: 0.75rem;
+}
+
+.insight-chip {
+	background: rgba($white, 0.82);
+	border: 1px solid rgba($success, 0.12);
+	border-radius: 16px;
+	padding: 1rem 1.1rem;
+	height: 100%;
+}
+
+.workflow-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: 1rem;
+}
+
+.workflow-list li {
+	display: flex;
+	gap: 1rem;
+	align-items: flex-start;
+}
+
+.workflow-list span {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 999px;
+	background: rgba($primary, 0.16);
+	color: $primary;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	flex-shrink: 0;
+}
+
+.workflow-list p {
+	margin: 0;
+	padding-top: 0.15rem;
+}
+
+.nutrition-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.nutrition-grid div,
+.metric-pill {
+	background: rgba(31, 122, 92, 0.08);
+	border-radius: 16px;
+	padding: 0.9rem 1rem;
+}
+
+.nutrition-grid strong,
+.metric-pill strong {
+	display: block;
+	font-size: 1.15rem;
+}
+
+.nutrition-grid span,
+.metric-pill span {
+	color: $gray-600;
+}
+
+.data-shell {
+	background: rgba(255, 255, 255, 0.78);
+	border-radius: 20px;
+	padding: 1.25rem;
+	box-shadow: 0 18px 40px rgba(31, 72, 55, 0.06);
+}
+
+.auth-shell {
+	max-width: 980px;
+}
+
+.auth-panel {
+	background: linear-gradient(180deg, #133a2c 0%, #245f48 100%);
+	color: $white;
+}
+
+.auth-panel ul {
+	padding-left: 1.1rem;
+}
+
+.table thead th {
+	font-weight: 600;
+	color: #4d685b;
+}
+
+.form-control,
+.form-select,
+.btn,
+.card {
+	border-radius: 14px;
+}
+
+.footer-note {
+	color: $gray-600;
+}
+
+
+@import "./avatar";
+@import "./button";
+@import "./icon-shape";
+@import "./utilities";
