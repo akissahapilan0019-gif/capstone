@@ -1,133 +1,123 @@
 {% extends "base.html" %}
-{% block title %}NutriGuide AI Dashboard{% endblock %}
+{% block title %}Dashboard - NutriGuide AI{% endblock %}
 {% block content %}
 <section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
   <div class="row align-items-center g-4">
     <div class="col-lg-8">
-      <span class="eyebrow text-white-50">{{ manuscript.title }}</span>
-      <h1 class="display-6 fw-semibold mb-3">{{ manuscript.subtitle }}</h1>
-      <p class="mb-4 text-white-50">{{ manuscript.abstract }}</p>
+      <span class="eyebrow text-white-50">Overview of user status</span>
+      <h1 class="display-6 fw-semibold mb-3">Your nutrition dashboard for {{ today }}</h1>
+      <p class="mb-4 text-white-50">Track body metrics, calorie progress, meal completion, and activity context in one view before moving into your daily plan.</p>
       <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url_for('profile') }}" class="btn btn-light">Start profile intake</a>
-        <a href="{{ url_for('recommendations') }}" class="btn btn-outline-light">Review recommendations</a>
+        <a href="{{ url_for('log_food') }}" class="btn btn-light">Log Food</a>
+        <a href="{{ url_for('diet_plan') }}" class="btn btn-outline-light">Open Diet Plan</a>
+        <a href="{{ url_for('assistant') }}" class="btn btn-outline-light">Chat AI</a>
       </div>
     </div>
     <div class="col-lg-4">
-      <div class="soft-card p-4 text-dark">
-        <span class="eyebrow">Capstone Snapshot</span>
-        <ul class="mb-0">
-          <li>{{ manuscript.author }}</li>
-          <li>{{ manuscript.institution }}</li>
-          <li>{{ manuscript.date }}</li>
-        </ul>
+      <div class="soft-card p-4 text-dark h-100">
+        <span class="eyebrow">Daily Progress</span>
+        <div class="progress-ring-value">{{ dashboard_snapshot.progressPercent }}%</div>
+        <p class="mb-1">{{ dashboard_snapshot.calorieConsumed }} / {{ metrics.calorieTarget }} kcal consumed</p>
+        <p class="mb-0 text-secondary">{{ dashboard_snapshot.calorieRemaining }} kcal remaining for today</p>
       </div>
     </div>
   </div>
 </section>
 
 <section class="row g-3 mb-4">
-  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Body Mass Index</span><h3 class="display-value">{{ metrics.bmi }}</h3><p class="mb-0 text-secondary">Classification: {{ metrics.bmiLabel }}</p></div></div></div>
-  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Basal Metabolic Rate</span><h3 class="display-value">{{ metrics.bmr }}</h3><p class="mb-0 text-secondary">Estimated kcal/day at rest</p></div></div></div>
-  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Total Daily Energy</span><h3 class="display-value">{{ metrics.tdee }}</h3><p class="mb-0 text-secondary">Estimated kcal/day with activity</p></div></div></div>
-  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Recommended Intake</span><h3 class="display-value">{{ metrics.calorieTarget }}</h3><p class="mb-0 text-secondary">{{ state.profile.goal }} target</p></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">BMI</span><h3 class="display-value">{{ metrics.bmi }}</h3><p class="mb-0 text-secondary">{{ metrics.bmiLabel }}</p></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">BMR</span><h3 class="display-value">{{ metrics.bmr }}</h3><p class="mb-0 text-secondary">kcal/day at rest</p></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">TDEE</span><h3 class="display-value">{{ metrics.tdee }}</h3><p class="mb-0 text-secondary">kcal/day with activity</p></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Target Intake</span><h3 class="display-value">{{ metrics.calorieTarget }}</h3><p class="mb-0 text-secondary">{{ state.profile.goal }}</p></div></div></div>
 </section>
 
 <section class="row g-3 mb-4">
-  <div class="col-xl-7">
-    <div class="data-shell h-100">
-      <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
-        <div>
-          <span class="eyebrow">Current state</span>
-          <h2 class="h4 mb-1">Profile and context summary</h2>
-        </div>
-        <a href="{{ url_for('profile') }}" class="btn btn-sm btn-outline-secondary">Edit inputs</a>
-      </div>
-      <div class="d-flex justify-content-between flex-wrap gap-3">
-        <div>
-          <span class="eyebrow">Participant Profile</span>
-          <h2 class="h4 mb-1">{{ state.account.fullName }}</h2>
-          <p class="mb-0 text-secondary">{{ metrics.age }} years old, {{ state.profile.sex }}, {{ state.profile.activityLevel|lower }} activity pattern</p>
-        </div>
-        <div class="text-md-end">
-          <span class="eyebrow">Context Filters</span>
-          <p class="mb-1">{{ state.profile.cuisine }} meals, {{ state.profile.dietaryPreference|lower }} preference</p>
-          <p class="mb-0 text-secondary">Budget ceiling: PHP {{ state.profile.dailyBudget }}/day</p>
-        </div>
-      </div>
-      <div class="row g-3 mt-1">
-        {% for line in manuscript.project_context %}
-          <div class="col-md-4"><div class="insight-chip">{{ line }}</div></div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
   <div class="col-xl-5">
     <div class="data-shell h-100">
-      <span class="eyebrow">Adaptive analytics</span>
-      <h2 class="h4 mb-3">Feedback and engagement</h2>
+      <span class="eyebrow">Daily calorie progress</span>
+      <h2 class="h4 mb-3">Calorie progress bar</h2>
+      <div class="progress-panel mb-3">
+        <div class="progress-track-shell">
+          <div class="progress-track-fill" style="width: {{ dashboard_snapshot.progressPercent }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mt-2">
+          <span>Consumed: {{ dashboard_snapshot.calorieConsumed }} kcal</span>
+          <span>Target: {{ metrics.calorieTarget }} kcal</span>
+        </div>
+      </div>
       <div class="summary-grid">
-        <div><strong>{{ recommendation.feedbackAverage }}/5</strong><span>Average feedback score</span></div>
+        <div><strong>{{ dashboard_snapshot.todaysLogs|length }}</strong><span>Meals logged today</span></div>
+        <div><strong>{{ recommendation.feedbackAverage }}/5</strong><span>Feedback average</span></div>
+        <div><strong>{{ state.feedback|length }}</strong><span>Total feedback entries</span></div>
         <div><strong>{{ patterns|length }}</strong><span>Tracked symptom patterns</span></div>
-        <div><strong>{{ state.meals|length }}</strong><span>Meal logs stored</span></div>
-        <div><strong>{{ state.feedback|length }}</strong><span>Feedback entries stored</span></div>
-      </div>
-      <div class="insight-chip mt-3">
-        <strong>Backend-ready mode:</strong> {{ backend_contract.mode }}<br>
-        <span class="text-secondary">Suggested API base: {{ backend_contract.suggestedBackend }}</span>
       </div>
     </div>
   </div>
-</section>
-
-<section class="mb-4">
-  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-    <div>
-      <span class="eyebrow">Personalized output</span>
-      <h2 class="h4 mb-1">Recommended daily meal set</h2>
-    </div>
-    <a href="{{ url_for('recommendations') }}" class="btn btn-sm btn-outline-secondary">Open recommendation workspace</a>
-  </div>
-  <div class="row g-3">
-    {% for meal in recommendation.selections.values() if meal %}
-      <div class="col-md-6 col-xl-3">
-        <div class="card h-100 border-0 recommendation-card">
-          <div class="card-body">
-            <span class="badge rounded-pill text-bg-light border mb-3">{{ meal.mealType }}</span>
-            <h3 class="h5">{{ meal.name }}</h3>
-            <p class="text-secondary mb-3">{{ meal.household }}</p>
-            <div class="small d-flex justify-content-between"><span>{{ meal.calories }} kcal</span><span>{{ meal.protein }}g protein</span></div>
-            <div class="small d-flex justify-content-between mt-2"><span>PHP {{ meal.price }}</span><span>Score {{ meal.score }}</span></div>
-          </div>
+  <div class="col-xl-7">
+    <div class="data-shell h-100">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <span class="eyebrow">Quick summary of meals</span>
+          <h2 class="h4 mb-1">Today at a glance</h2>
         </div>
+        <a href="{{ url_for('log_food') }}" class="btn btn-sm btn-outline-secondary">Update food log</a>
       </div>
-    {% endfor %}
+      <div class="meal-summary-grid">
+        {% for item in dashboard_snapshot.mealCompletion %}
+          <div class="meal-summary-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge rounded-pill text-bg-light border">{{ item.mealType }}</span>
+              {% if item.logged %}
+                <span class="status-dot status-dot-success">Logged</span>
+              {% else %}
+                <span class="status-dot">Pending</span>
+              {% endif %}
+            </div>
+            {% if item.logged %}
+              <h3 class="h6 mb-1">{{ item.logged.mealName }}</h3>
+              <p class="small text-secondary mb-1">{{ item.logged.calories }} kcal{% if item.logged.household %} | {{ item.logged.household }}{% endif %}</p>
+            {% elif item.planned %}
+              <h3 class="h6 mb-1">{{ item.planned.name }}</h3>
+              <p class="small text-secondary mb-1">Planned at {{ item.planned.calories }} kcal</p>
+            {% else %}
+              <h3 class="h6 mb-1">No meal yet</h3>
+              <p class="small text-secondary mb-1">Use the diet plan to choose one.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="row g-3 mb-4">
-  <div class="col-xl-7">
+  <div class="col-xl-6">
     <div class="data-shell h-100">
-      <span class="eyebrow">Recommendation engine</span>
-      <h2 class="h4 mb-3">Calories by meal slot</h2>
-      <div class="chart-list">
-        {% for meal in recommendation.selections.values() if meal %}
-          <div class="chart-row">
-            <div class="label"><span>{{ meal.mealType }}: {{ meal.name }}</span><span>{{ meal.calories }} kcal</span></div>
-            <div class="track"><div class="bar" style="width: {{ (meal.calories / 500 * 100)|round|int }}%"></div></div>
-          </div>
-        {% endfor %}
+      <span class="eyebrow">Activity summary</span>
+      <h2 class="h4 mb-3">{{ state.profile.activityLevel }} activity pattern</h2>
+      <p class="mb-3">{{ dashboard_snapshot.activitySummary }}</p>
+      <div class="insight-chip">
+        <strong>Profile context</strong><br>
+        <span class="text-secondary">{{ state.account.fullName }}, {{ metrics.age }} years old, {{ state.profile.sex }}, {{ state.profile.cuisine }} cuisine, {{ state.profile.dietaryPreference|lower }} preference.</span>
       </div>
     </div>
   </div>
-  <div class="col-xl-5">
+  <div class="col-xl-6">
     <div class="data-shell h-100">
-      <span class="eyebrow">Process flow</span>
-      <h2 class="h4 mb-3">System journey</h2>
-      <ul class="workflow-list">
-        {% for step in manuscript.process_flow[:6] %}
-          <li><span>{{ loop.index }}</span><p>{{ step }}</p></li>
-        {% endfor %}
-      </ul>
+      <span class="eyebrow">Quick actions</span>
+      <h2 class="h4 mb-3">Move faster through the system</h2>
+      <div class="quick-action-grid">
+        <a href="{{ url_for('log_food') }}" class="quick-action-card">
+          <i class="ti ti-plus"></i>
+          <strong>Log Food</strong>
+          <span>Track meals, portions, and symptom feedback.</span>
+        </a>
+        <a href="{{ url_for('assistant') }}" class="quick-action-card">
+          <i class="ti ti-message-circle"></i>
+          <strong>Chat AI</strong>
+          <span>Ask questions, report problems, and get meal guidance.</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -135,21 +125,25 @@
 <section class="data-shell">
   <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
     <div>
-      <span class="eyebrow">Study Objectives</span>
-      <h2 class="h4 mb-1">What the manuscript requires the system to deliver</h2>
+      <span class="eyebrow">Current meal set</span>
+      <h2 class="h4 mb-1">Recommended meals for today</h2>
     </div>
-    <a href="{{ url_for('docs') }}" class="btn btn-sm btn-outline-secondary">Open full manuscript map</a>
+    <a href="{{ url_for('diet_plan') }}" class="btn btn-sm btn-outline-secondary">View full diet plan</a>
   </div>
   <div class="row g-3">
-    {% for item in manuscript.objectives %}
-      <div class="col-md-6">
-        <div class="insight-chip">{{ item }}</div>
+    {% for meal in diet_plan.cards %}
+      <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 recommendation-card">
+          <div class="card-body">
+            <span class="badge rounded-pill text-bg-light border mb-3">{{ meal.mealType }}</span>
+            <h3 class="h5">{{ meal.selected.name }}</h3>
+            <p class="text-secondary mb-3">{{ meal.selected.household }}</p>
+            <div class="small d-flex justify-content-between"><span>{{ meal.selected.calories }} kcal</span><span>{{ meal.selected.protein }}g protein</span></div>
+            <div class="small d-flex justify-content-between mt-2"><span>{{ meal.selected.carbs }}g carbs</span><span>{{ meal.selected.fat }}g fat</span></div>
+          </div>
+        </div>
       </div>
     {% endfor %}
   </div>
 </section>
-
-<footer class="text-center py-4 footer-note">
-  NutriGuide AI Python prototype based on the capstone manuscript process flow, architecture, and feature set.
-</footer>
 {% endblock %}

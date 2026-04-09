@@ -22,9 +22,9 @@ BACKEND_CONTRACT = {
 def get_default_state() -> dict:
     return {
         "account": {
-            "fullName": "Jaylynne Libodlibod",
-            "username": "jaylynne",
-            "email": "jaylynne@example.com",
+            "fullName": "",
+            "username": "",
+            "email": "",
         },
         "profile": {
             "birthday": "2002-07-16",
@@ -45,6 +45,13 @@ def get_default_state() -> dict:
                 "date": "2026-03-28",
                 "mealName": "Chicken Tinola Bowl",
                 "mealType": "Lunch",
+                "household": "1 bowl chicken tinola + 1 cup rice",
+                "portion": 1.0,
+                "calories": 430,
+                "protein": 36,
+                "carbs": 29,
+                "fat": 16,
+                "source": "recommendation",
                 "symptoms": ["Bloating"],
                 "notes": "Felt heavy after lunch.",
             },
@@ -52,6 +59,13 @@ def get_default_state() -> dict:
                 "date": "2026-03-29",
                 "mealName": "Peanut Butter Apple Toast",
                 "mealType": "Snack",
+                "household": "2 toast slices + 1 tablespoon peanut butter + apple slices",
+                "portion": 1.0,
+                "calories": 250,
+                "protein": 9,
+                "carbs": 27,
+                "fat": 11,
+                "source": "recommendation",
                 "symptoms": ["Headache"],
                 "notes": "Possible peanut sensitivity.",
             },
@@ -68,6 +82,9 @@ def get_default_state() -> dict:
                 "note": "Household measurements make the plan practical.",
             },
         ],
+        "customFoods": [],
+        "planOverrides": {},
+        "aiHistory": [],
     }
 
 
@@ -89,6 +106,9 @@ def get_state(session_obj) -> dict:
     state["profile"] = {**get_default_state()["profile"], **saved.get("profile", {})}
     state["meals"] = saved.get("meals", state["meals"])
     state["feedback"] = saved.get("feedback", state["feedback"])
+    state["customFoods"] = saved.get("customFoods", state["customFoods"])
+    state["planOverrides"] = saved.get("planOverrides", state["planOverrides"])
+    state["aiHistory"] = saved.get("aiHistory", state["aiHistory"])
     return state
 
 
@@ -128,11 +148,19 @@ def update_recommendation_filters(state: dict, form_data) -> None:
 
 
 def add_meal_log(state: dict, form_data) -> None:
+    portion = float(form_data.get("portion", 1) or 1)
     state["meals"].append(
         {
             "date": str(form_data.get("date")),
             "mealType": str(form_data.get("mealType")),
             "mealName": str(form_data.get("mealName")),
+            "household": str(form_data.get("household", "")),
+            "portion": portion,
+            "calories": round(float(form_data.get("calories", 0) or 0) * portion),
+            "protein": round(float(form_data.get("protein", 0) or 0) * portion, 1),
+            "carbs": round(float(form_data.get("carbs", 0) or 0) * portion, 1),
+            "fat": round(float(form_data.get("fat", 0) or 0) * portion, 1),
+            "source": str(form_data.get("source", "manual")),
             "symptoms": split_list(form_data.get("symptoms")),
             "notes": str(form_data.get("notes", "")),
         }
@@ -145,6 +173,21 @@ def add_feedback(state: dict, form_data) -> None:
             "date": date.today().isoformat(),
             "rating": int(form_data.get("rating", 0)),
             "note": str(form_data.get("note", "")),
+        }
+    )
+
+
+def add_custom_food(state: dict, form_data) -> None:
+    state["customFoods"].append(
+        {
+            "name": str(form_data.get("customName", "")).strip(),
+            "household": str(form_data.get("customHousehold", "")).strip(),
+            "calories": round(float(form_data.get("customCalories", 0) or 0)),
+            "protein": round(float(form_data.get("customProtein", 0) or 0), 1),
+            "carbs": round(float(form_data.get("customCarbs", 0) or 0), 1),
+            "fat": round(float(form_data.get("customFat", 0) or 0), 1),
+            "mealType": str(form_data.get("customMealType", "Snack")).strip() or "Snack",
+            "source": "custom",
         }
     )
 

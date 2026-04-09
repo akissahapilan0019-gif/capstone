@@ -1,38 +1,93 @@
 {% extends "base.html" %}
-{% block title %}Symptom Journal - NutriGuide AI{% endblock %}
-{% block topbar %}<a href="{{ url_for('docs') }}" class="btn btn-sm btn-outline-secondary">View architecture</a>{% endblock %}
+{% block title %}Log Food - NutriGuide AI{% endblock %}
+{% block topbar %}<a href="{{ url_for('diet_plan') }}" class="btn btn-sm btn-outline-secondary shell-button">Diet plan</a>{% endblock %}
 {% block content %}
 <section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
-  <span class="eyebrow text-white-50">Phase 3: Post-meal monitoring and feedback</span>
-  <h1 class="display-6 fw-semibold mb-3">Symptom-to-food pattern journal</h1>
-  <p class="mb-0 text-white-50">The manuscript's feedback loop is implemented here through meal logging, symptom capture, recurring pattern detection, and recommendation quality feedback.</p>
+  <span class="eyebrow text-white-50">User input and tracking</span>
+  <h1 class="display-6 fw-semibold mb-3">Log food, portions, and feedback</h1>
+  <p class="mb-0 text-white-50">This page now combines food search, custom food entry, meal-type logging, portion capture, history, and direct feedback capture so the recommendation system can keep adapting.</p>
 </section>
+
 <div class="row g-3 mb-4">
-  <div class="col-xl-6">
+  <div class="col-xl-7">
     <div class="data-shell h-100">
-      <span class="eyebrow">Meal journal</span>
-      <h2 class="h4 mb-3">Log a meal and symptoms</h2>
-      <form method="post" action="{{ url_for('meal_log') }}" class="d-grid gap-3">
+      <span class="eyebrow">Search food</span>
+      <h2 class="h4 mb-3">Log from the food catalog</h2>
+      <form method="post" action="{{ url_for('log_food') }}" class="d-grid gap-3">
         <div class="row g-3">
           <div class="col-md-6"><label class="form-label">Date</label><input name="date" type="date" class="form-control" value="{{ today }}" required></div>
-          <div class="col-md-6"><label class="form-label">Meal Type</label><select name="mealType" class="form-select">{% for option in ['Breakfast', 'Lunch', 'Dinner', 'Snack'] %}<option>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Select meal type</label><select name="mealType" class="form-select">{% for option in ['Breakfast', 'Lunch', 'Dinner', 'Snack'] %}<option>{{ option }}</option>{% endfor %}</select></div>
         </div>
-        <div><label class="form-label">Meal Name</label><input name="mealName" class="form-control" placeholder="Chicken Tinola Bowl" required></div>
-        <div><label class="form-label">Symptoms</label><input name="symptoms" class="form-control" placeholder="Bloating, Headache, Acid Reflux"></div>
-        <div><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Describe what happened after eating"></textarea></div>
-        <button class="btn btn-primary" type="submit">Save meal log</button>
+        <div><label class="form-label">Search food</label><input name="mealName" class="form-control" list="food-options" placeholder="Start typing a food name" required></div>
+        <datalist id="food-options">
+          {% for item in log_food.foodCatalog %}
+            <option value="{{ item.name }}">{{ item.mealType }} | {{ item.household }}</option>
+          {% endfor %}
+        </datalist>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Portion input</label><input name="portion" type="number" class="form-control" value="1" min="0.25" step="0.25"></div>
+          <div class="col-md-8"><label class="form-label">Symptoms</label><input name="symptoms" class="form-control" placeholder="Bloating, Headache, Acid Reflux"></div>
+        </div>
+        <div><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Describe how the meal felt or why it was chosen"></textarea></div>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Feedback rating</label><select name="rating" class="form-select"><option value="">Optional</option><option value="5">5 - Very useful</option><option value="4">4 - Useful</option><option value="3">3 - Average</option><option value="2">2 - Low relevance</option><option value="1">1 - Poor match</option></select></div>
+          <div class="col-md-8"><label class="form-label">Feedback note</label><input name="note" class="form-control" placeholder="Why this food worked or did not work for you"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save food log</button>
       </form>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Add custom food</span>
+      <h2 class="h4 mb-3">Create your own catalog item</h2>
+      <form method="post" action="{{ url_for('log_food') }}" class="d-grid gap-3">
+        <input type="hidden" name="formType" value="custom-food">
+        <div><label class="form-label">Food name</label><input name="customName" class="form-control" placeholder="Homemade Tuna Sandwich" required></div>
+        <div><label class="form-label">Household measurements</label><input name="customHousehold" class="form-control" placeholder="1 sandwich or 2 tbsp, 1 cup" required></div>
+        <div><label class="form-label">Meal type</label><select name="customMealType" class="form-select">{% for option in ['Breakfast', 'Lunch', 'Dinner', 'Snack'] %}<option>{{ option }}</option>{% endfor %}</select></div>
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label">Calories</label><input name="customCalories" type="number" class="form-control" min="0" required></div>
+          <div class="col-6"><label class="form-label">Protein (g)</label><input name="customProtein" type="number" step="0.1" class="form-control" min="0" required></div>
+          <div class="col-6"><label class="form-label">Carbs (g)</label><input name="customCarbs" type="number" step="0.1" class="form-control" min="0" required></div>
+          <div class="col-6"><label class="form-label">Fat (g)</label><input name="customFat" type="number" step="0.1" class="form-control" min="0" required></div>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Add custom food</button>
+      </form>
+      <div class="insight-chip mt-3">
+        <strong>Feedback system connection</strong><br>
+        <span class="text-secondary">Any log saved here can also capture rating and notes, which immediately feeds the recommendation feedback history and symptom pattern analysis.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="row g-3 mb-4">
+  <div class="col-xl-6">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Food history</span>
+      <h2 class="h4 mb-3">Recent logged foods</h2>
+      <div class="history-list">
+        {% for entry in log_food.foodHistory %}
+          <div class="history-card">
+            <div class="d-flex justify-content-between gap-3">
+              <div>
+                <strong>{{ entry.mealName }}</strong>
+                <p class="mb-1 text-secondary">{{ entry.mealType }} | {{ entry.date }}</p>
+              </div>
+              <span class="small text-secondary">{{ entry.calories }} kcal</span>
+            </div>
+            <p class="small mb-1">{{ entry.household or 'Custom entry' }}{% if entry.portion %} | Portion {{ entry.portion }}x{% endif %}</p>
+            <p class="small mb-0 text-secondary">Symptoms: {{ entry.symptoms|join(', ') or 'None' }}</p>
+          </div>
+        {% endfor %}
+      </div>
     </div>
   </div>
   <div class="col-xl-6">
     <div class="data-shell h-100">
-      <span class="eyebrow">Recommendation feedback</span>
-      <h2 class="h4 mb-3">Rate recommendation usefulness</h2>
-      <form method="post" action="{{ url_for('feedback') }}" class="d-grid gap-3 mb-4">
-        <div><label class="form-label">Rating</label><select name="rating" class="form-select"><option value="5">5 - Very useful</option><option value="4">4 - Useful</option><option value="3">3 - Average</option><option value="2">2 - Low relevance</option><option value="1">1 - Poor match</option></select></div>
-        <div><label class="form-label">Feedback note</label><textarea name="note" class="form-control" rows="3" placeholder="What made the recommendation practical or impractical?"></textarea></div>
-        <button class="btn btn-outline-secondary" type="submit">Store feedback</button>
-      </form>
+      <span class="eyebrow">Adaptive feedback</span>
+      <h2 class="h4 mb-3">Recommendation response history</h2>
       <ul class="list-group list-group-flush">
         {% for item in state.feedback|reverse %}
           <li class="list-group-item px-0 d-flex justify-content-between gap-3">
@@ -43,7 +98,8 @@
       </ul>
     </div>
   </div>
-</div>
+</section>
+
 <section class="row g-3 mb-4">
   {% if patterns %}
     {% for pattern in patterns %}
@@ -60,43 +116,22 @@
       </div>
     {% endfor %}
   {% else %}
-    <div class="col-12"><div class="soft-card p-4">No patterns yet. Start logging symptoms after meals.</div></div>
+    <div class="col-12"><div class="soft-card p-4">No patterns yet. Start logging foods and symptoms after meals.</div></div>
   {% endif %}
 </section>
-<section class="data-shell mb-4">
-  <span class="eyebrow">Meal history</span>
-  <h2 class="h4 mb-3">Logged meals and symptoms</h2>
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead><tr><th>Date</th><th>Meal Type</th><th>Meal</th><th>Symptoms</th><th>Notes</th></tr></thead>
-      <tbody>
-        {% for entry in state.meals|reverse %}
-          <tr><td>{{ entry.date }}</td><td>{{ entry.mealType }}</td><td>{{ entry.mealName }}</td><td>{{ entry.symptoms|join(', ') or 'None' }}</td><td>{{ entry.notes or 'No note' }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
+
 <section class="data-shell">
-  <span class="eyebrow">Algorithm comparison</span>
-  <h2 class="h4 mb-3">How the manuscript's models are represented</h2>
+  <span class="eyebrow">Food catalog</span>
+  <h2 class="h4 mb-3">Searchable foods currently in the system</h2>
   <div class="table-responsive">
     <table class="table align-middle mb-0">
-      <thead><tr><th>Algorithm</th><th>Prototype role</th><th>Strength</th></tr></thead>
+      <thead><tr><th>Food</th><th>Meal Type</th><th>Household</th><th>Calories</th><th>Protein</th><th>Source</th></tr></thead>
       <tbody>
-        {% for item in manuscript.algorithm_roles %}
-          <tr><td>{{ item.algorithm }}</td><td>{{ item.role }}</td><td>{{ item.strength }}</td></tr>
+        {% for item in log_food.foodCatalog %}
+          <tr><td>{{ item.name }}</td><td>{{ item.mealType }}</td><td>{{ item.household }}</td><td>{{ item.calories }}</td><td>{{ item.protein }}g</td><td>{{ item.source or 'catalog' }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
-  <div class="mt-4">
-    <span class="eyebrow">Suggested payload fields</span>
-    <ul class="small mb-0 ps-3">
-      <li><code>mealName</code>, <code>mealType</code>, <code>date</code></li>
-      <li><code>symptoms[]</code>, <code>notes</code></li>
-      <li><code>rating</code>, <code>feedbackNote</code></li>
-    </ul>
   </div>
 </section>
 {% endblock %}

@@ -1,30 +1,32 @@
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 {% block title %}Register - NutriGuide AI{% endblock %}
 {% block content %}
 <div class="auth-shell mx-auto mt-4">
-  <div class="row g-0 overflow-hidden soft-card">
+  <div class="row g-0 overflow-hidden soft-card auth-card">
     <div class="col-lg-5 auth-panel p-4 p-lg-5">
       <span class="eyebrow text-white-50">Access</span>
-      <h1 class="display-6 fw-semibold mb-3">Create your participant account</h1>
-      <p class="text-white-50">This lightweight registration page stores account details in the Flask session so you can continue directly into profile intake.</p>
-      <ul>
-        <li>Save full name, username, and email</li>
-        <li>Continue into health intake</li>
-        <li>Use the dashboard without a separate database setup</li>
-      </ul>
+      <h1 class="display-6 fw-semibold mb-3">Create your NutriGuide account</h1>
+      <p class="text-white-50">Register once, then continue into profile intake, diet planning, and food logging without setting up a separate database.</p>
+      <div class="auth-feature-list">
+        <div class="insight-chip auth-feature-chip">Save your account identity in session</div>
+        <div class="insight-chip auth-feature-chip">Continue to profile and diet-plan setup</div>
+        <div class="insight-chip auth-feature-chip">Keep meal history and feedback under one user profile</div>
+      </div>
     </div>
     <div class="col-lg-7 p-4 p-lg-5">
       <span class="eyebrow">Register</span>
       <h2 class="h4 mb-3">Account details</h2>
       <form method="post" class="d-grid gap-3">
-        <div><label class="form-label">Full Name</label><input name="fullName" class="form-control" value="{{ state.account.fullName }}" required></div>
-        <div><label class="form-label">Username</label><input name="username" class="form-control" value="{{ state.account.username }}" required></div>
-        <div><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ state.account.email }}" required></div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-primary" type="submit">Save account</button>
-          <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">Continue to intake</a>
+        <div><label class="form-label">Full Name</label><input name="fullName" class="form-control" value="{{ state.account.fullName }}" placeholder="Enter your full name" required></div>
+        <div><label class="form-label">Username</label><input name="username" class="form-control" value="{{ state.account.username }}" placeholder="Choose a username" required></div>
+        <div><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ state.account.email }}" placeholder="Enter your email" required></div>
+        <div><label class="form-label">Password</label><input name="password" type="password" class="form-control" placeholder="Create a password" required></div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">Register</button>
+          <a href="{{ url_for('signin') }}" class="btn btn-outline-secondary">Back to Login</a>
         </div>
       </form>
+      <p class="small text-secondary mt-3 mb-0">Already registered? <a href="{{ url_for('signin') }}">Login here</a>.</p>
     </div>
   </div>
 </div>

@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Recommendations - NutriGuide AI{% endblock %}
-{% block topbar %}<span class="small text-secondary">{{ state.profile.goal }} | {{ state.profile.cuisine }} | {{ state.profile.dietaryPreference }}</span><a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-secondary">Log symptoms</a>{% endblock %}
+{% block title %}Diet Plan - NutriGuide AI{% endblock %}
+{% block topbar %}<a href="{{ url_for('log_food') }}" class="btn btn-sm btn-outline-secondary shell-button">Food log</a>{% endblock %}
 {% block content %}
 <section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
-  <span class="eyebrow text-white-50">Phase 2: Hybrid AI recommendation engine</span>
-  <h1 class="display-6 fw-semibold mb-3">Initial and refined diet recommendations</h1>
-  <p class="mb-0 text-white-50">This workspace implements the manuscript's hybrid design through Python-based rule computation, context-aware scoring, affordability checks, ingredient matching, and symptom-sensitive refinement.</p>
+  <span class="eyebrow text-white-50">Core feature</span>
+  <h1 class="display-6 fw-semibold mb-3">Daily diet plan and meal actions</h1>
+  <p class="mb-0 text-white-50">This page now acts as the main system output: daily meal planning, calories and macronutrients, household measurements, and quick actions to view recipes, swap meals, or log them into the feedback loop.</p>
 </section>
+
 <div class="row g-3 mb-4">
   <div class="col-xl-4">
     <div class="data-shell h-100">
-      <span class="eyebrow">Refinement inputs</span>
-      <h2 class="h4 mb-3">Chatbot-style filters</h2>
+      <span class="eyebrow">Plan controls</span>
+      <h2 class="h4 mb-3">Refine the generated plan</h2>
       <form method="post" class="d-grid gap-3">
         <div><label class="form-label">Health Goal</label><select name="goal" class="form-select">{% for option in ['Weight Loss', 'Maintenance', 'Muscle Gain', 'Manage Blood Sugar'] %}<option {% if state.profile.goal == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
         <div><label class="form-label">Cuisine</label><select name="cuisine" class="form-select">{% for option in ['Filipino', 'General', 'Asian', 'Seafood'] %}<option {% if state.profile.cuisine == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
@@ -19,78 +20,95 @@
         <div><label class="form-label">Daily Budget</label><input name="dailyBudget" type="number" class="form-control" value="{{ state.profile.dailyBudget }}"></div>
         <div><label class="form-label">Allergies</label><input name="allergies" class="form-control" value="{{ state.profile.allergies|join(', ') }}" placeholder="Peanut, Shellfish"></div>
         <div><label class="form-label">Available Foods</label><textarea name="availableFoods" class="form-control" rows="4">{{ state.profile.availableFoods|join(', ') }}</textarea></div>
-        <button class="btn btn-primary" type="submit">Refine recommendations</button>
+        <button class="btn btn-primary" type="submit">Refresh plan</button>
       </form>
     </div>
   </div>
   <div class="col-xl-8">
     <div class="data-shell h-100">
-      <span class="eyebrow">Recommendation logic</span>
-      <h2 class="h4 mb-3">Why these meals were selected</h2>
+      <span class="eyebrow">Plan totals</span>
+      <h2 class="h4 mb-3">Daily nutrition snapshot</h2>
+      <div class="nutrition-grid mb-3">
+        <div><strong>{{ diet_plan.totals.calories }}</strong><span>kcal</span></div>
+        <div><strong>{{ diet_plan.totals.protein }}</strong><span>protein (g)</span></div>
+        <div><strong>{{ diet_plan.totals.carbs }}</strong><span>carbs (g)</span></div>
+        <div><strong>{{ diet_plan.totals.fat }}</strong><span>fat (g)</span></div>
+      </div>
       <ul class="list-unstyled mb-0 d-grid gap-2">
         {% for item in recommendation.reasoning %}
           <li class="insight-chip">{{ item }}</li>
         {% endfor %}
-        <li class="insight-chip">Machine learning coverage in the manuscript compares KNN, Decision Tree, and Random Forest before selecting the best model for full integration.</li>
       </ul>
-      <div class="mt-3">
-        {% if recommendation.suspiciousIngredients %}
-          <div class="insight-chip">Pattern-sensitive ingredients currently being de-prioritized: {{ recommendation.suspiciousIngredients|join(', ') }}.</div>
-        {% else %}
-          <div class="insight-chip">No recurring ingredient risks have been identified yet.</div>
-        {% endif %}
-      </div>
     </div>
   </div>
 </div>
+
 <section class="row g-3 mb-4">
-  {% for meal in recommendation.ranked[:9] %}
-    <div class="col-md-6 col-xl-4">
-      <div class="card h-100 border-0 recommendation-card">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-            <div>
-              <span class="eyebrow">{{ meal.mealType }}</span>
-              <h3 class="h5 mb-1">{{ meal.name }}</h3>
+  {% for meal in diet_plan.cards %}
+    <div class="col-12">
+      <div class="data-shell plan-card">
+        <div class="d-flex flex-column flex-xl-row justify-content-between gap-4">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="badge rounded-pill text-bg-light border">{{ meal.mealType }}</span>
+              <span class="badge text-bg-success-subtle border text-success">Score {{ meal.selected.score }}</span>
             </div>
-            <span class="badge text-bg-success-subtle border text-success">Score {{ meal.score }}</span>
+            <h2 class="h4 mb-1">{{ meal.selected.name }}</h2>
+            <p class="text-secondary mb-3">{{ meal.selected.household }}</p>
+            <div class="nutrition-grid compact-grid mb-3">
+              <div><strong>{{ meal.selected.calories }}</strong><span>kcal</span></div>
+              <div><strong>{{ meal.selected.protein }}g</strong><span>protein</span></div>
+              <div><strong>{{ meal.selected.carbs }}g</strong><span>carbs</span></div>
+              <div><strong>{{ meal.selected.fat }}g</strong><span>fat</span></div>
+            </div>
+            <p class="small text-secondary mb-0">Ingredients: {{ meal.selected.ingredients|join(', ') }}</p>
           </div>
-          <p class="text-secondary">{{ meal.household }}</p>
-          <div class="nutrition-grid mb-3">
-            <div><strong>{{ meal.calories }}</strong><span>kcal</span></div>
-            <div><strong>{{ meal.protein }}g</strong><span>protein</span></div>
-            <div><strong>{{ meal.carbs }}g</strong><span>carbs</span></div>
-            <div><strong>PHP {{ meal.price }}</strong><span>cost</span></div>
+          <div class="plan-actions">
+            <details class="recipe-card mb-3">
+              <summary class="btn btn-outline-secondary w-100">View Recipe</summary>
+              <div class="recipe-body">{{ meal.recipe }}</div>
+            </details>
+            <form method="post" action="{{ url_for('swap_meal', meal_type=meal.mealType) }}" class="mb-2">
+              <button class="btn btn-outline-secondary w-100" type="submit">Swap Meal</button>
+            </form>
+            <form method="post" action="{{ url_for('log_selected_meal') }}" class="d-grid gap-2">
+              <input type="hidden" name="date" value="{{ today }}">
+              <input type="hidden" name="mealType" value="{{ meal.mealType }}">
+              <input type="hidden" name="mealName" value="{{ meal.selected.name }}">
+              <input type="hidden" name="portion" value="1">
+              <button class="btn btn-primary w-100" type="submit">Log Meal</button>
+            </form>
           </div>
-          <p class="small text-secondary mb-0">Ingredients: {{ meal.ingredients|join(', ') }}</p>
         </div>
+        {% if meal.alternatives %}
+          <div class="alt-meal-row mt-3">
+            <span class="eyebrow mb-2">Swap candidates</span>
+            <div class="d-flex flex-wrap gap-2">
+              {% for option in meal.alternatives %}
+                <span class="alt-meal-pill">{{ option.name }} | {{ option.calories }} kcal</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
       </div>
     </div>
   {% endfor %}
 </section>
+
 <section class="data-shell">
   <span class="eyebrow">Localized food data</span>
-  <h2 class="h4 mb-3">Food database used by the prototype</h2>
+  <h2 class="h4 mb-3">Available foods for search and swap</h2>
   <div class="table-responsive">
     <table class="table align-middle mb-0">
       <thead>
         <tr><th>Meal</th><th>Type</th><th>Household Measure</th><th>Calories</th><th>Protein</th><th>Estimated Cost</th></tr>
       </thead>
       <tbody>
-        {% for meal in food_database %}
-          <tr><td>{{ meal.name }}</td><td>{{ meal.mealType }}</td><td>{{ meal.household }}</td><td>{{ meal.calories }}</td><td>{{ meal.protein }}g</td><td>PHP {{ meal.price }}</td></tr>
+        {% for meal in food_catalog %}
+          <tr><td>{{ meal.name }}</td><td>{{ meal.mealType }}</td><td>{{ meal.household }}</td><td>{{ meal.calories }}</td><td>{{ meal.protein }}g</td><td>{% if meal.price %}PHP {{ meal.price }}{% else %}Custom{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
-</section>
-<section class="data-shell mt-4">
-  <span class="eyebrow">Design anchors</span>
-  <h2 class="h4 mb-3">Theoretical and technical points from the manuscript</h2>
-  <div class="row g-3">
-    {% for item in manuscript.technical_layers[:3] %}
-      <div class="col-md-4"><div class="insight-chip"><strong>{{ item.name }}</strong><br><span class="text-secondary">{{ item.summary }}</span></div></div>
-    {% endfor %}
   </div>
 </section>
 {% endblock %}
