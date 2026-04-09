@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign In - NutriGuide AI{% endblock %}
+{% block content %}
+<div class="auth-shell mx-auto mt-4">
+  <div class="row g-0 overflow-hidden soft-card">
+    <div class="col-lg-5 auth-panel p-4 p-lg-5">
+      <span class="eyebrow text-white-50">Access</span>
+      <h1 class="display-6 fw-semibold mb-3">Resume your recommendation workspace</h1>
+      <p class="text-white-50">This demo sign-in screen confirms the saved account context and points you back into the Python dashboard flow.</p>
+    </div>
+    <div class="col-lg-7 p-4 p-lg-5">
+      <span class="eyebrow">Sign in</span>
+      <h2 class="h4 mb-3">Welcome back</h2>
+      <form method="post" class="d-grid gap-3">
+        <div><label class="form-label">Username</label><input name="username" class="form-control" value="{{ state.account.username }}" required></div>
+        <div><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ state.account.email }}" required></div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Enter dashboard</button>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Open dashboard</a>
+        </div>
+      </form>
+      {% if note %}
+        <div class="alert alert-success mt-3 mb-0">{{ note }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

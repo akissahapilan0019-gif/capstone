@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Profile Intake - NutriGuide AI{% endblock %}
+{% block topbar %}<a href="{{ url_for('recommendations') }}" class="btn btn-sm btn-outline-secondary">View recommendations</a>{% endblock %}
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
+  <span class="eyebrow text-white-50">Phase 1: Data collection and preprocessing</span>
+  <h1 class="display-6 fw-semibold mb-3">Participant intake and physical characteristics profiling</h1>
+  <p class="mb-0 text-white-50">This intake screen presents the participant onboarding flow in Python while still implementing registration, validation, and BMI/BMR/TDEE computation from the manuscript.</p>
+</section>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="data-shell">
+      <span class="eyebrow">Required inputs</span>
+      <h2 class="h4 mb-4">Profile intake form</h2>
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Full Name</label><input name="fullName" class="form-control" value="{{ state.account.fullName }}" required></div>
+          <div class="col-md-4"><label class="form-label">Username</label><input name="username" class="form-control" value="{{ state.account.username }}" required></div>
+          <div class="col-md-4"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ state.account.email }}" required></div>
+          <div class="col-md-4"><label class="form-label">Birthday</label><input name="birthday" type="date" class="form-control" value="{{ state.profile.birthday }}" required></div>
+          <div class="col-md-4"><label class="form-label">Sex</label><select name="sex" class="form-select">{% for option in ['Female', 'Male'] %}<option {% if state.profile.sex == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label">Activity Level</label><select name="activityLevel" class="form-select">{% for option in ['Sedentary', 'Light', 'Moderate', 'Active'] %}<option {% if state.profile.activityLevel == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Weight (kg)</label><input name="weight" type="number" class="form-control" min="20" max="250" value="{{ state.profile.weight }}" required></div>
+          <div class="col-md-3"><label class="form-label">Height (cm)</label><input name="height" type="number" class="form-control" min="100" max="250" value="{{ state.profile.height }}" required></div>
+          <div class="col-md-3"><label class="form-label">Health Goal</label><select name="goal" class="form-select">{% for option in ['Weight Loss', 'Maintenance', 'Muscle Gain', 'Manage Blood Sugar'] %}<option {% if state.profile.goal == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Cuisine Focus</label><select name="cuisine" class="form-select">{% for option in ['Filipino', 'General', 'Asian', 'Seafood'] %}<option {% if state.profile.cuisine == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Dietary Preference</label><select name="dietaryPreference" class="form-select">{% for option in ['Balanced', 'Vegetarian', 'High Protein'] %}<option {% if state.profile.dietaryPreference == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Daily Budget (PHP)</label><input name="dailyBudget" type="number" class="form-control" min="100" value="{{ state.profile.dailyBudget }}" required></div>
+          <div class="col-md-6"><label class="form-label">Allergies</label><input name="allergies" class="form-control" value="{{ state.profile.allergies|join(', ') }}" placeholder="Peanut, Shellfish"></div>
+          <div class="col-md-6"><label class="form-label">Restrictions</label><input name="restrictions" class="form-control" value="{{ state.profile.restrictions|join(', ') }}" placeholder="Low Sodium, Low Sugar"></div>
+          <div class="col-12"><label class="form-label">Available Food Items</label><textarea name="availableFoods" class="form-control" rows="3">{{ state.profile.availableFoods|join(', ') }}</textarea></div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-primary" type="submit">Save profile</button>
+          <a href="{{ url_for('recommendations') }}" class="btn btn-outline-secondary">Continue to recommendations</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="data-shell mb-3">
+      <span class="eyebrow">Account snapshot</span>
+      <h2 class="h5">{{ state.account.fullName }}</h2>
+      <p class="mb-1 text-secondary">@{{ state.account.username }}</p>
+      <p class="mb-2 text-secondary">{{ state.account.email }}</p>
+      <p class="small mb-0">Current mode: {{ backend_contract.mode }}</p>
+    </div>
+    <div class="data-shell">
+      <span class="eyebrow">Computed health metrics</span>
+      <div class="row g-3 mt-1">
+        <div class="col-sm-6"><div class="metric-pill"><strong>{{ metrics.bmi }}</strong><span>BMI ({{ metrics.bmiLabel }})</span></div></div>
+        <div class="col-sm-6"><div class="metric-pill"><strong>{{ metrics.bmr }}</strong><span>BMR kcal/day</span></div></div>
+        <div class="col-sm-6"><div class="metric-pill"><strong>{{ metrics.tdee }}</strong><span>TDEE kcal/day</span></div></div>
+        <div class="col-sm-6"><div class="metric-pill"><strong>{{ metrics.calorieTarget }}</strong><span>Target kcal/day</span></div></div>
+      </div>
+    </div>
+    <div class="data-shell mt-3">
+      <span class="eyebrow">Planned API contract</span>
+      <ul class="small mb-0 ps-3">
+        {% for name, path in backend_contract.endpoints.items() %}
+          <li><code>{{ name }}</code>: {{ path }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

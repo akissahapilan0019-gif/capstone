@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Architecture - NutriGuide AI{% endblock %}
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
+  <span class="eyebrow text-white-50">Manuscript-to-system integration</span>
+  <h1 class="display-6 fw-semibold mb-3">{{ manuscript.title }}</h1>
+  <p class="mb-0 text-white-50">{{ manuscript.abstract }}</p>
+</section>
+<section class="row g-3 mb-4">
+  <div class="col-md-6"><div class="card border-0 h-100 soft-card"><div class="card-body"><span class="eyebrow">Primary Language</span><p class="mb-0">Python is now the main implementation layer for recommendation logic, state handling, metrics, and manuscript-backed content.</p></div></div></div>
+  <div class="col-md-6"><div class="card border-0 h-100 soft-card"><div class="card-body"><span class="eyebrow">Research Gap</span><p class="mb-0">{{ manuscript.research_gap }}</p></div></div></div>
+  <div class="col-md-6"><div class="card border-0 h-100 soft-card"><div class="card-body"><span class="eyebrow">Scope</span><p class="mb-0">{{ manuscript.scope|join(' ') }}</p></div></div></div>
+  <div class="col-md-6"><div class="card border-0 h-100 soft-card"><div class="card-body"><span class="eyebrow">Limitations</span><p class="mb-0">{{ manuscript.limitations|join(' ') }}</p></div></div></div>
+</section>
+<section class="row g-3 mb-4">
+  <div class="col-xl-6">
+    <div class="data-shell">
+      <span class="eyebrow">Process Flow</span>
+      <h2 class="h4 mb-3">Application journey</h2>
+      <ol class="mb-0">
+        {% for step in manuscript.process_flow %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="data-shell">
+      <span class="eyebrow">API endpoints</span>
+      <h2 class="h4 mb-3">Python resources</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Key</th><th>Path</th><th>Purpose</th></tr></thead>
+          <tbody>
+            {% for key, path in backend_contract.endpoints.items() %}
+              <tr><td>{{ key }}</td><td><code>{{ path }}</code></td><td>Flask API resource</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Technical Layers</span>
+      <h2 class="h4 mb-3">Hybrid AI components described in the manuscript</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Layer</th><th>Implementation summary</th></tr></thead>
+          <tbody>
+            {% for layer in manuscript.technical_layers %}
+              <tr><td>{{ layer.name }}</td><td>{{ layer.summary }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Technology Stack</span>
+      <h2 class="h4 mb-3">Platforms and tools named in the study</h2>
+      <ul class="list-unstyled mb-0 d-grid gap-2">
+        {% for item in manuscript.stack %}
+          <li class="insight-chip"><strong>{{ item.technology }}</strong><br><span class="text-secondary">{{ item.purpose }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="row g-3 mb-4">
+  <div class="col-xl-6">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Model Comparison</span>
+      <h2 class="h4 mb-3">Algorithms evaluated by the capstone</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Algorithm</th><th>Role</th><th>Strength</th></tr></thead>
+          <tbody>
+            {% for item in manuscript.algorithm_roles %}
+              <tr><td>{{ item.algorithm }}</td><td>{{ item.role }}</td><td>{{ item.strength }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="data-shell h-100">
+      <span class="eyebrow">Timeline and Risks</span>
+      <h2 class="h4 mb-3">Delivery plan from Chapter 3</h2>
+      <div class="table-responsive mb-3">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Phase</th><th>Duration</th><th>Milestone</th></tr></thead>
+          <tbody>
+            {% for item in manuscript.timeline %}
+              <tr><td>{{ item.phase }}</td><td>{{ item.duration }}</td><td>{{ item.milestone }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-unstyled mb-0 d-grid gap-2">
+        {% for item in manuscript.risks %}
+          <li class="insight-chip"><strong>{{ item.risk }}</strong><br><span class="text-secondary">{{ item.mitigation }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="data-shell mb-4">
+  <span class="eyebrow">Manuscript mapping</span>
+  <h2 class="h4 mb-3">How the converted app represents the capstone features</h2>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Feature</th><th>Python implementation</th></tr></thead>
+      <tbody>
+        <tr><td>Hybrid AI recommendation engine</td><td>Modular Python recommendation service combines rule-based metrics with ranking logic.</td></tr>
+        <tr><td>Context-aware food availability</td><td>{{ state.profile.availableFoods|join(', ') }}</td></tr>
+        <tr><td>Household measurement output</td><td>{% for meal in recommendation.selections.values() if meal %}{{ meal.household }}{% if not loop.last %} | {% endif %}{% endfor %}</td></tr>
+        <tr><td>Symptom-to-food journal</td><td>{{ state.meals|length }} stored logs with ingredient-aware pattern summaries.</td></tr>
+        <tr><td>Backend-ready architecture</td><td>Flask routes and JSON endpoints prepared for future database integration.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="data-shell">
+  <span class="eyebrow">References</span>
+  <h2 class="h4 mb-3">Core sources listed in the manuscript</h2>
+  <ul class="mb-0">
+    {% for item in manuscript.references %}
+      <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

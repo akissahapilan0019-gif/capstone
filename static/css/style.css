@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Poppins', Arial, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(31, 122, 92, 0.12), transparent 28%),
+    radial-gradient(circle at top right, rgba(240, 138, 36, 0.12), transparent 24%),
+    linear-gradient(180deg, #f7faf7 0%, #eef4ef 100%);
+  color: #262626;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: none;
+  z-index: 1030;
+}
+
+.overlay.show { display: block; }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100vh;
+  padding-top: 60px;
+  background: #fff;
+  border-right: 1px solid #e5e5e5;
+  z-index: 1030;
+  transition: width .3s, left .3s;
+}
+
+.sidebar .nav-link {
+  color: #3a4b42;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  margin: 1px 12px;
+  border-radius: 8px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  color: #1f7a5c;
+  background: rgba(31, 122, 92, 0.095);
+}
+
+.sidebar .logo-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 60px;
+  width: 100%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding-left: 17px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.sidebar.collapsed { width: 60px; }
+.sidebar.collapsed .nav-text,
+.sidebar.collapsed .logo-text { display: none; }
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  height: 60px;
+  background: #fff;
+  z-index: 1031;
+  transition: left .3s;
+}
+
+.topbar.full { left: 60px; }
+
+.content {
+  margin-left: 240px;
+  padding-top: 60px;
+  min-height: 100vh;
+  transition: margin-left .3s;
+}
+
+.content.full { margin-left: 60px; }
+
+.hero-panel,
+.data-shell,
+.metric-card,
+.recommendation-card,
+.soft-card { border-radius: 20px; }
+
+.hero-panel {
+  background: linear-gradient(135deg, #184e3b 0%, #2c7a5f 55%, #f08a24 100%);
+  color: #fff;
+}
+
+.soft-card,
+.metric-card,
+.recommendation-card,
+.data-shell {
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 18px 40px rgba(31, 72, 55, 0.08);
+}
+
+.data-shell { padding: 1.25rem; }
+
+.display-value {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #527365;
+  margin-bottom: 0.75rem;
+}
+
+.insight-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(31, 122, 92, 0.12);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  height: 100%;
+}
+
+.workflow-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.workflow-list li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.workflow-list span {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgba(240, 138, 36, 0.16);
+  color: #f08a24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.workflow-list p { margin: 0; padding-top: 0.15rem; }
+
+.nutrition-grid,
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.nutrition-grid div,
+.metric-pill,
+.summary-grid div {
+  background: rgba(31, 122, 92, 0.08);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+}
+
+.metric-pill strong,
+.summary-grid strong,
+.nutrition-grid strong {
+  display: block;
+  font-size: 1.15rem;
+}
+
+.chart-list { display: grid; gap: 0.9rem; }
+
+.chart-row .label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.chart-row .track {
+  width: 100%;
+  height: 12px;
+  background: #dde8e2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chart-row .bar {
+  height: 100%;
+  background: linear-gradient(90deg, #1f7a5c, #f08a24);
+}
+
+.auth-shell { max-width: 980px; }
+
+.auth-panel {
+  background: linear-gradient(180deg, #133a2c 0%, #245f48 100%);
+  color: #fff;
+}
+
+.footer-note { color: #5f6e66; }
+
+@media (max-width: 992px) {
+  .sidebar { left: -240px; }
+  .sidebar.mobile-show { left: 0; }
+  .topbar { left: 0 !important; }
+  .content { margin-left: 0 !important; }
+}
