@@ -1,52 +1,70 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - NutriGuide AI{% endblock %}
+{% block topbar_page %}
+<div class="topbar-page__meta">
+  <span class="eyebrow">Dashboard</span>
+  <div class="topbar-page__row">
+    <h1>Dashboard</h1>
+    <span class="section-badge">{{ state.profile.goal }}</span>
+  </div>
+  <p>Overview of your nutrition status and daily progress.</p>
+</div>
+{% endblock %}
 {% block content %}
-<section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
+{% set today_progress = namespace(consumed=0, logs=0) %}
+{% for entry in state.meals %}
+  {% if entry.date == today %}
+    {% set today_progress.logs = today_progress.logs + 1 %}
+    {% for food in food_database %}
+      {% if food.name == entry.mealName %}
+        {% set today_progress.consumed = today_progress.consumed + food.calories %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+{% set progress_percent = ((today_progress.consumed / metrics.calorieTarget) * 100) if metrics.calorieTarget else 0 %}
+
+<section class="hero-panel p-4 p-lg-4 mb-3">
   <div class="row align-items-center g-4">
     <div class="col-lg-8">
-      <span class="eyebrow text-white-50">Overview of user status</span>
-      <h1 class="display-6 fw-semibold mb-3">Your nutrition dashboard for {{ today }}</h1>
+      <span class="eyebrow">Overview of user status</span>
+      <h2 class="display-6 fw-semibold mb-3">Your nutrition dashboard for {{ today }}</h2>
       <p class="mb-4 text-white-50">Track body metrics, calorie progress, meal completion, and activity context in one view before moving into your daily plan.</p>
       <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url_for('log_food') }}" class="btn btn-light">Log Food</a>
-        <a href="{{ url_for('diet_plan') }}" class="btn btn-outline-light">Open Diet Plan</a>
-        <a href="{{ url_for('assistant') }}" class="btn btn-outline-light">Chat AI</a>
+        <a href="{{ url_for('reports') }}" class="btn btn-light">Log Food</a>
+        <a href="{{ url_for('recommendations') }}" class="btn btn-outline-light">Open Diet Plan</a>
+        <a href="{{ url_for('profile') }}" class="btn btn-outline-light">Edit Profile</a>
       </div>
     </div>
     <div class="col-lg-4">
-      <div class="soft-card p-4 text-dark h-100">
-        <span class="eyebrow">Daily Progress</span>
-        <div class="progress-ring-value">{{ dashboard_snapshot.progressPercent }}%</div>
-        <p class="mb-1">{{ dashboard_snapshot.calorieConsumed }} / {{ metrics.calorieTarget }} kcal consumed</p>
-        <p class="mb-0 text-secondary">{{ dashboard_snapshot.calorieRemaining }} kcal remaining for today</p>
+      <div class="soft-card p-4 text-dark">
+        <span class="eyebrow">Daily progress</span>
+        <h3 class="display-value mb-2">{{ progress_percent|round(0, 'floor')|int }}%</h3>
+        <p class="mb-1">{{ today_progress.consumed }} / {{ metrics.calorieTarget }} kcal consumed</p>
+        <p class="mb-0 text-secondary">{{ (metrics.calorieTarget - today_progress.consumed) if metrics.calorieTarget > today_progress.consumed else 0 }} kcal remaining for today</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="row g-3 mb-4">
+<section class="row g-3 mb-3">
   <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">BMI</span><h3 class="display-value">{{ metrics.bmi }}</h3><p class="mb-0 text-secondary">{{ metrics.bmiLabel }}</p></div></div></div>
   <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">BMR</span><h3 class="display-value">{{ metrics.bmr }}</h3><p class="mb-0 text-secondary">kcal/day at rest</p></div></div></div>
   <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">TDEE</span><h3 class="display-value">{{ metrics.tdee }}</h3><p class="mb-0 text-secondary">kcal/day with activity</p></div></div></div>
   <div class="col-md-6 col-xl-3"><div class="card h-100 metric-card border-0"><div class="card-body"><span class="eyebrow">Target Intake</span><h3 class="display-value">{{ metrics.calorieTarget }}</h3><p class="mb-0 text-secondary">{{ state.profile.goal }}</p></div></div></div>
 </section>
 
-<section class="row g-3 mb-4">
+<section class="row g-3 mb-3">
   <div class="col-xl-5">
     <div class="data-shell h-100">
       <span class="eyebrow">Daily calorie progress</span>
       <h2 class="h4 mb-3">Calorie progress bar</h2>
-      <div class="progress-panel mb-3">
-        <div class="progress-track-shell">
-          <div class="progress-track-fill" style="width: {{ dashboard_snapshot.progressPercent }}%;"></div>
-        </div>
-        <div class="d-flex justify-content-between small text-secondary mt-2">
-          <span>Consumed: {{ dashboard_snapshot.calorieConsumed }} kcal</span>
-          <span>Target: {{ metrics.calorieTarget }} kcal</span>
-        </div>
+      <div class="chart-row mb-3">
+       
+        <div class="label mt-2"><span>Consumed: {{ today_progress.consumed }} kcal</span><span>Target: {{ metrics.calorieTarget }} kcal</span></div>
       </div>
       <div class="summary-grid">
-        <div><strong>{{ dashboard_snapshot.todaysLogs|length }}</strong><span>Meals logged today</span></div>
+        <div><strong>{{ today_progress.logs }}</strong><span>Meals logged today</span></div>
         <div><strong>{{ recommendation.feedbackAverage }}/5</strong><span>Feedback average</span></div>
         <div><strong>{{ state.feedback|length }}</strong><span>Total feedback entries</span></div>
         <div><strong>{{ patterns|length }}</strong><span>Tracked symptom patterns</span></div>
@@ -60,29 +78,19 @@
           <span class="eyebrow">Quick summary of meals</span>
           <h2 class="h4 mb-1">Today at a glance</h2>
         </div>
-        <a href="{{ url_for('log_food') }}" class="btn btn-sm btn-outline-secondary">Update food log</a>
+        <a href="{{ url_for('reports') }}" class="btn btn-app-outline btn-sm">Update food log</a>
       </div>
-      <div class="meal-summary-grid">
-        {% for item in dashboard_snapshot.mealCompletion %}
-          <div class="meal-summary-card">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="badge rounded-pill text-bg-light border">{{ item.mealType }}</span>
-              {% if item.logged %}
-                <span class="status-dot status-dot-success">Logged</span>
-              {% else %}
-                <span class="status-dot">Pending</span>
-              {% endif %}
+      <div class="row g-3">
+        {% for meal in recommendation.selections.values() if meal %}
+          <div class="col-md-6">
+            <div class="meal-tile h-100">
+              <div class="meal-tile__meta">
+                <span class="badge rounded-pill text-bg-light border">{{ meal.mealType }}</span>
+                <span class="section-badge">Pending</span>
+              </div>
+              <strong>{{ meal.name }}</strong>
+              <p class="mb-0 text-secondary">Planned at {{ meal.calories }} kcal</p>
             </div>
-            {% if item.logged %}
-              <h3 class="h6 mb-1">{{ item.logged.mealName }}</h3>
-              <p class="small text-secondary mb-1">{{ item.logged.calories }} kcal{% if item.logged.household %} | {{ item.logged.household }}{% endif %}</p>
-            {% elif item.planned %}
-              <h3 class="h6 mb-1">{{ item.planned.name }}</h3>
-              <p class="small text-secondary mb-1">Planned at {{ item.planned.calories }} kcal</p>
-            {% else %}
-              <h3 class="h6 mb-1">No meal yet</h3>
-              <p class="small text-secondary mb-1">Use the diet plan to choose one.</p>
-            {% endif %}
           </div>
         {% endfor %}
       </div>
@@ -90,15 +98,19 @@
   </div>
 </section>
 
-<section class="row g-3 mb-4">
+<section class="row g-3">
   <div class="col-xl-6">
     <div class="data-shell h-100">
       <span class="eyebrow">Activity summary</span>
-      <h2 class="h4 mb-3">{{ state.profile.activityLevel }} activity pattern</h2>
-      <p class="mb-3">{{ dashboard_snapshot.activitySummary }}</p>
+      <h2 class="h4 mb-2">{{ state.profile.activityLevel }} activity pattern</h2>
+      <p class="mb-3 text-secondary">Moderate activity supports a balanced spread across main meals and one snack.</p>
+      <div class="insight-chip mb-3">
+        <strong>Profile context</strong>
+        <div class="text-secondary small">{{ state.account.fullName }}, {{ metrics.age }} years old, {{ state.profile.sex }}, {{ state.profile.cuisine }} cuisine, {{ state.profile.dietaryPreference|lower }} preference.</div>
+      </div>
       <div class="insight-chip">
-        <strong>Profile context</strong><br>
-        <span class="text-secondary">{{ state.account.fullName }}, {{ metrics.age }} years old, {{ state.profile.sex }}, {{ state.profile.cuisine }} cuisine, {{ state.profile.dietaryPreference|lower }} preference.</span>
+        <strong>Budget and restrictions</strong>
+        <div class="text-secondary small">PHP {{ state.profile.dailyBudget }}/day, allergies: {{ state.profile.allergies|join(', ') or 'None' }}, restrictions: {{ state.profile.restrictions|join(', ') or 'None' }}.</div>
       </div>
     </div>
   </div>
@@ -106,44 +118,33 @@
     <div class="data-shell h-100">
       <span class="eyebrow">Quick actions</span>
       <h2 class="h4 mb-3">Move faster through the system</h2>
-      <div class="quick-action-grid">
-        <a href="{{ url_for('log_food') }}" class="quick-action-card">
-          <i class="ti ti-plus"></i>
-          <strong>Log Food</strong>
-          <span>Track meals, portions, and symptom feedback.</span>
-        </a>
-        <a href="{{ url_for('assistant') }}" class="quick-action-card">
-          <i class="ti ti-message-circle"></i>
-          <strong>Chat AI</strong>
-          <span>Ask questions, report problems, and get meal guidance.</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="data-shell">
-  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-    <div>
-      <span class="eyebrow">Current meal set</span>
-      <h2 class="h4 mb-1">Recommended meals for today</h2>
-    </div>
-    <a href="{{ url_for('diet_plan') }}" class="btn btn-sm btn-outline-secondary">View full diet plan</a>
-  </div>
-  <div class="row g-3">
-    {% for meal in diet_plan.cards %}
-      <div class="col-md-6 col-xl-3">
-        <div class="card h-100 border-0 recommendation-card">
-          <div class="card-body">
-            <span class="badge rounded-pill text-bg-light border mb-3">{{ meal.mealType }}</span>
-            <h3 class="h5">{{ meal.selected.name }}</h3>
-            <p class="text-secondary mb-3">{{ meal.selected.household }}</p>
-            <div class="small d-flex justify-content-between"><span>{{ meal.selected.calories }} kcal</span><span>{{ meal.selected.protein }}g protein</span></div>
-            <div class="small d-flex justify-content-between mt-2"><span>{{ meal.selected.carbs }}g carbs</span><span>{{ meal.selected.fat }}g fat</span></div>
-          </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <a class="quick-action insight-chip h-100" href="{{ url_for('reports') }}">
+            <strong>Log Food</strong>
+            <span class="text-secondary small">Track meals, portions, and symptom feedback.</span>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a class="quick-action insight-chip h-100" href="{{ url_for('recommendations') }}">
+            <strong>Diet Plan</strong>
+            <span class="text-secondary small">Review the generated meals and refresh the plan.</span>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a class="quick-action insight-chip h-100" href="{{ url_for('profile') }}">
+            <strong>Profile Intake</strong>
+            <span class="text-secondary small">Edit physical data and preference filters.</span>
+          </a>
+        </div>
+        <div class="col-md-6">
+          <a class="quick-action insight-chip h-100" href="{{ url_for('docs') }}">
+            <strong>Architecture</strong>
+            <span class="text-secondary small">Open the manuscript-aligned system map.</span>
+          </a>
         </div>
       </div>
-    {% endfor %}
+    </div>
   </div>
 </section>
 {% endblock %}

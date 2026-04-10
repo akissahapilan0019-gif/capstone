@@ -1,18 +1,30 @@
 {% extends "base.html" %}
 {% block title %}AI Assistant - NutriGuide AI{% endblock %}
-{% block topbar %}<a href="{{ url_for('diet_plan') }}" class="btn btn-sm btn-outline-secondary shell-button">Diet plan</a>{% endblock %}
+{% block topbar_page %}
+<div class="topbar-page__meta">
+  <span class="eyebrow">AI Assistant</span>
+  <div class="topbar-page__row">
+    <h1>AI Assistant</h1>
+    {% if state.profile.goal %}
+    <span class="section-badge">{{ state.profile.goal }}</span>
+    {% endif %}
+  </div>
+  <p>Ask questions, report meal issues, or request food guidance.</p>
+</div>
+{% endblock %}
+{% block topbar %}<a href="{{ url_for('recommendations') }}" class="btn btn-app-outline btn-sm shell-button">Diet plan</a>{% endblock %}
 {% block content %}
-<section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
+<section class="hero-panel assistant-hero p-4 p-lg-4 mb-3">
   <span class="eyebrow text-white-50">Nutrition support</span>
-  <h1 class="display-6 fw-semibold mb-3">Ask the AI about meals, symptoms, or nutrition questions</h1>
+  <h2 class="display-6 fw-semibold mb-3">Ask the AI about meals, symptoms, or nutrition questions</h2>
   <p class="mb-0 text-white-50">Use this assistant to ask for meal ideas, portion guidance, food swaps, or help when a meal caused discomfort. It uses your current profile, diet plan, and symptom patterns as context.</p>
 </section>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
   <div class="col-xl-4">
-    <div class="data-shell h-100">
+    <div class="data-shell assistant-panel h-100">
       <span class="eyebrow">Quick prompts</span>
-      <h2 class="h4 mb-3">Try one of these</h2>
+      <h2 class="h4 mb-3 assistant-title">Try one of these</h2>
       <div class="prompt-grid">
         <form method="post"><input type="hidden" name="question" value="Recommend a cheaper lunch based on my current goal and available foods."><button class="prompt-chip" type="submit">Cheaper lunch idea</button></form>
         <form method="post"><input type="hidden" name="question" value="What meal should I swap if I feel bloated after lunch?"><button class="prompt-chip" type="submit">Meal issue help</button></form>
@@ -26,17 +38,17 @@
     </div>
   </div>
   <div class="col-xl-8">
-    <div class="data-shell h-100">
+    <div class="data-shell assistant-panel h-100">
       <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
         <div>
           <span class="eyebrow">Conversation</span>
-          <h2 class="h4 mb-1">Nutrition Q&A</h2>
+          <h2 class="h4 mb-1 assistant-title">Nutrition Q&A</h2>
         </div>
         <form method="post" action="{{ url_for('clear_assistant') }}">
-          <button class="btn btn-sm btn-outline-secondary shell-button" type="submit">Clear chat</button>
+          <button class="btn btn-app-outline btn-sm shell-button" type="submit">Clear chat</button>
         </form>
       </div>
-      <div class="chat-thread mb-3">
+      <div class="chat-thread assistant-thread mb-3">
         {% if state.aiHistory %}
           {% for item in state.aiHistory %}
             <div class="chat-bubble {{ 'chat-user' if item.role == 'user' else 'chat-ai' }}">
@@ -48,7 +60,7 @@
           <div class="soft-card p-4">No questions yet. Ask about a meal recommendation, a symptom concern, or how to improve your plan.</div>
         {% endif %}
       </div>
-      <form method="post" class="d-grid gap-3">
+      <form method="post" class="d-grid gap-2 assistant-form">
         <div><label class="form-label">Ask a question</label><textarea name="question" class="form-control" rows="4" placeholder="Example: I felt bloated after lunch. What dinner would be safer for me tonight?" required></textarea></div>
         <button class="btn btn-primary" type="submit">Ask AI</button>
       </form>
@@ -58,24 +70,26 @@
 
 <section class="row g-3">
   <div class="col-xl-6">
-    <div class="data-shell h-100">
+    <div class="data-shell assistant-panel h-100">
       <span class="eyebrow">Current plan context</span>
-      <h2 class="h4 mb-3">Meals the AI can reason about</h2>
+      <h2 class="h4 mb-3 assistant-title">Meals the AI can reason about</h2>
       <div class="history-list">
-        {% for meal in diet_plan.cards %}
-          <div class="history-card">
-            <strong>{{ meal.mealType }}: {{ meal.selected.name }}</strong>
-            <p class="small text-secondary mb-1">{{ meal.selected.calories }} kcal | {{ meal.selected.household }}</p>
-            <p class="small mb-0 text-secondary">Ingredients: {{ meal.selected.ingredients|join(', ') }}</p>
-          </div>
+        {% for meal_type, meal in recommendation.selections.items() %}
+          {% if meal %}
+            <div class="history-card">
+              <strong>{{ meal_type }}: {{ meal.name }}</strong>
+              <p class="small text-secondary mb-1">{{ meal.calories }} kcal | {{ meal.household }}</p>
+              <p class="small mb-0 text-secondary">Ingredients: {{ meal.ingredients|join(', ') }}</p>
+            </div>
+          {% endif %}
         {% endfor %}
       </div>
     </div>
   </div>
   <div class="col-xl-6">
-    <div class="data-shell h-100">
+    <div class="data-shell assistant-panel h-100">
       <span class="eyebrow">Risk signals</span>
-      <h2 class="h4 mb-3">Recent symptom patterns</h2>
+      <h2 class="h4 mb-3 assistant-title">Recent symptom patterns</h2>
       {% if patterns %}
         <div class="history-list">
           {% for pattern in patterns[:4] %}

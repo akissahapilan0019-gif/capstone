@@ -1,10 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Profile Intake - NutriGuide AI{% endblock %}
-{% block topbar %}<a href="{{ url_for('recommendations') }}" class="btn btn-sm btn-outline-secondary shell-button">Diet plan</a>{% endblock %}
+{% block topbar_page %}
+<div class="topbar-page__meta">
+  <span class="eyebrow">Profile Intake</span>
+  <div class="topbar-page__row">
+    <h1>Profile Intake</h1>
+    {% if state.profile.goal %}
+    <span class="section-badge">{{ state.profile.goal }}</span>
+    {% endif %}
+  </div>
+  <p>Health details, preferences, and calorie targets.</p>
+</div>
+{% endblock %}
+{% block topbar %}<a href="{{ url_for('reports') }}" class="btn btn-app-outline btn-sm">Diet plan</a>{% endblock %}
 {% block content %}
-<section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
+<section class="hero-panel p-4 p-lg-4 mb-3">
   <span class="eyebrow text-white-50">Phase 1: Data collection and preprocessing</span>
-  <h1 class="display-6 fw-semibold mb-3">Participant intake and physical characteristics profiling</h1>
+  <h2 class="display-6 fw-semibold mb-3">Participant intake and physical characteristics profiling</h2>
   <p class="mb-0 text-white-50">This intake screen presents the participant onboarding flow in Python while still implementing registration, validation, and BMI/BMR/TDEE computation from the manuscript.</p>
 </section>
 <div class="row g-3">
@@ -18,14 +30,14 @@
           <div class="col-md-4"><label class="form-label">Username</label><input name="username" class="form-control" value="{{ state.account.username }}" required></div>
           <div class="col-md-4"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ state.account.email }}" required></div>
           <div class="col-md-4"><label class="form-label">Birthday</label><input name="birthday" type="date" class="form-control" value="{{ state.profile.birthday }}" required></div>
-          <div class="col-md-4"><label class="form-label">Sex</label><select name="sex" class="form-select">{% for option in ['Female', 'Male'] %}<option {% if state.profile.sex == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-          <div class="col-md-4"><label class="form-label">Activity Level</label><select name="activityLevel" class="form-select">{% for option in ['Sedentary', 'Light', 'Moderate', 'Active'] %}<option {% if state.profile.activityLevel == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-          <div class="col-md-3"><label class="form-label">Weight (kg)</label><input name="weight" type="number" class="form-control" min="20" max="250" value="{{ state.profile.weight }}" required></div>
-          <div class="col-md-3"><label class="form-label">Height (cm)</label><input name="height" type="number" class="form-control" min="100" max="250" value="{{ state.profile.height }}" required></div>
-          <div class="col-md-3"><label class="form-label">Health Goal</label><select name="goal" class="form-select">{% for option in ['Weight Loss', 'Maintenance', 'Muscle Gain', 'Manage Blood Sugar'] %}<option {% if state.profile.goal == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-          <div class="col-md-3"><label class="form-label">Cuisine Focus</label><select name="cuisine" class="form-select">{% for option in ['Filipino', 'General', 'Asian', 'Seafood'] %}<option {% if state.profile.cuisine == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-          <div class="col-md-6"><label class="form-label">Dietary Preference</label><select name="dietaryPreference" class="form-select">{% for option in ['Balanced', 'Vegetarian', 'High Protein'] %}<option {% if state.profile.dietaryPreference == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-          <div class="col-md-6"><label class="form-label">Daily Budget (PHP)</label><input name="dailyBudget" type="number" class="form-control" min="100" value="{{ state.profile.dailyBudget }}" required></div>
+          <div class="col-md-4"><label class="form-label">Sex</label><select name="sex" class="form-select" required><option value="" disabled {% if not state.profile.sex %}selected{% endif %}>Select sex</option>{% for option in ['Female', 'Male'] %}<option {% if state.profile.sex == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label">Activity Level</label><select name="activityLevel" class="form-select" required><option value="" disabled {% if not state.profile.activityLevel %}selected{% endif %}>Select activity level</option>{% for option in ['Sedentary', 'Light', 'Moderate', 'Active'] %}<option {% if state.profile.activityLevel == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Weight (kg)</label><input name="weight" type="number" class="form-control" min="20" max="250" value="{{ state.profile.weight or '' }}" required></div>
+          <div class="col-md-3"><label class="form-label">Height (cm)</label><input name="height" type="number" class="form-control" min="100" max="250" value="{{ state.profile.height or '' }}" required></div>
+          <div class="col-md-3"><label class="form-label">Health Goal</label><select name="goal" class="form-select" required><option value="" disabled {% if not state.profile.goal %}selected{% endif %}>Select health goal</option>{% for option in ['Weight Loss', 'Maintenance', 'Muscle Gain', 'Manage Blood Sugar'] %}<option {% if state.profile.goal == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Cuisine Focus</label><select name="cuisine" class="form-select" required><option value="" disabled {% if not state.profile.cuisine %}selected{% endif %}>Select cuisine</option>{% for option in ['Filipino', 'General', 'Asian', 'Seafood'] %}<option {% if state.profile.cuisine == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Dietary Preference</label><select name="dietaryPreference" class="form-select" required><option value="" disabled {% if not state.profile.dietaryPreference %}selected{% endif %}>Select dietary preference</option>{% for option in ['Balanced', 'Vegetarian', 'High Protein'] %}<option {% if state.profile.dietaryPreference == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Daily Budget (PHP)</label><input name="dailyBudget" type="number" class="form-control" min="100" value="{{ state.profile.dailyBudget or '' }}" required></div>
           <div class="col-md-6"><label class="form-label">Allergies</label><input name="allergies" class="form-control" value="{{ state.profile.allergies|join(', ') }}" placeholder="Peanut, Shellfish"></div>
           <div class="col-md-6"><label class="form-label">Restrictions</label><input name="restrictions" class="form-control" value="{{ state.profile.restrictions|join(', ') }}" placeholder="Low Sodium, Low Sugar"></div>
           <div class="col-12"><label class="form-label">Available Food Items</label><textarea name="availableFoods" class="form-control" rows="3">{{ state.profile.availableFoods|join(', ') }}</textarea></div>
