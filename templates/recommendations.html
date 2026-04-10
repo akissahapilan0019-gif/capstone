@@ -1,6 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Recommendations - NutriGuide AI{% endblock %}
-{% block topbar %}<span class="small text-secondary">{{ state.profile.goal }} | {{ state.profile.cuisine }} | {{ state.profile.dietaryPreference }}</span><a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-secondary">Log symptoms</a>{% endblock %}
+{% block title %}Diet Plan - NutriGuide AI{% endblock %}
+{% block topbar_page %}
+<div class="topbar-page__meta">
+  <span class="eyebrow">Diet Plan</span>
+  <div class="topbar-page__row">
+    <h1>Diet Plan</h1>
+    {% if state.profile.goal %}
+    <span class="section-badge">{{ state.profile.goal }}</span>
+    {% endif %}
+  </div>
+  <p>Daily meals, swaps, and recommendation controls.</p>
+</div>
+{% endblock %}
+{% block topbar %}<a href="{{ url_for('recommendations') }}" class="btn btn-app-outline btn-sm">Diet plan</a>{% endblock %}
 {% block content %}
 <section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
   <span class="eyebrow text-white-50">Phase 2: Hybrid AI recommendation engine</span>

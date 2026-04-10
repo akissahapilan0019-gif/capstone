@@ -1,5 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Symptom Journal - NutriGuide AI{% endblock %}
+{% block title %}Log Food - NutriGuide AI{% endblock %}
+{% block topbar_page %}
+<div class="topbar-page__meta">
+  <span class="eyebrow">Log Food</span>
+  <div class="topbar-page__row">
+    <h1>Log Food</h1>
+    {% if state.profile.goal %}
+    <span class="section-badge">{{ state.profile.goal }}</span>
+    {% endif %}
+  </div>
+  <p>Track meals, symptoms, and feedback.</p>
+</div>
+{% endblock %}
 {% block topbar %}<a href="{{ url_for('docs') }}" class="btn btn-sm btn-outline-secondary">View architecture</a>{% endblock %}
 {% block content %}
 <section class="hero-panel p-4 p-lg-5 mb-4 mt-3">
